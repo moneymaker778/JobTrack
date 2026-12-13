@@ -1,7 +1,10 @@
 
 import { Link } from "react-router-dom";
 
-function LoginPage() {
+import { useAuthForm } from "../useAuthForm";
+
+function LoginPage({ onAuth }) {
+  const { submit, busy, error } = useAuthForm("login", onAuth);
   return (
     <div className="auth-page">
       <div className="auth-card">
@@ -16,31 +19,32 @@ function LoginPage() {
           Log in to continue managing your career journey.
         </p>
 
-        <form className="auth-form">
+        <form className="auth-form" onSubmit={submit}>
 
-          <label>Email Address</label>
+          <label htmlFor="email">Email Address</label>
           <input
+            id="email" name="email" required autoComplete="email"
             type="email"
             placeholder="Enter your email"
           />
 
-          <label>Password</label>
+          <label htmlFor="password">Password</label>
           <input
+            id="password" name="password" required autoComplete="current-password"
             type="password"
             placeholder="Enter your password"
           />
 
           <div className="auth-options">
             <label className="remember-label">
-              <input type="checkbox" />
+              <input type="checkbox" name="remember" />
               Remember me
             </label>
-
-            <a href="#forgot">Forgot password?</a>
           </div>
 
-          <button type="submit" className="auth-submit">
-            Login to Account
+          {error && <p role="alert">{error}</p>}
+          <button disabled={busy} type="submit" className="auth-submit">
+            {busy ? "Please wait..." : "Login to Account"}
           </button>
 
         </form>

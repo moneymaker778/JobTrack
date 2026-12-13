@@ -1,8 +1,8 @@
 
 import { Link } from "react-router-dom";
-import React from "react";
+import { Summary } from "../Summary";
 
-function LandingPage() {
+function LandingPage({ user }) {
   return (
     <div className="landing-page">
 
@@ -19,13 +19,12 @@ function LandingPage() {
         </div>
 
         <div className="nav-buttons">
-          <Link to="/login" className="login-btn">
-            Login
-          </Link>
-
-          <Link to="/signup" className="signup-btn">
-            Get Started
-          </Link>
+          {user ? <Link className="signup-btn" to="/dashboard">Dashboard</Link> : (
+            <>
+              <Link to="/login" className="login-btn">Login</Link>
+              <Link to="/signup" className="signup-btn">Get Started</Link>
+            </>
+          )}
         </div>
       </nav>
 
@@ -50,8 +49,8 @@ function LandingPage() {
           </p>
 
           <div className="hero-buttons">
-            <Link to="/signup" className="primary-btn">
-              Start Tracking Free →
+            <Link to={user ? "/dashboard" : "/signup"} className="primary-btn">
+              {user ? "Open Dashboard →" : "Start Tracking Free →"}
             </Link>
 
             <a href="#features" className="secondary-btn">
@@ -72,7 +71,7 @@ function LandingPage() {
               <span className="preview-dot"></span>
               <span className="preview-dot"></span>
             </div>
-            <span>JobTrack Dashboard</span>
+            <span>Dashboard preview</span>
           </div>
 
           <h3>Overview</h3>
@@ -80,49 +79,10 @@ function LandingPage() {
             Here's your job search progress
           </p>
 
-          <div className="stats-grid">
-            <div className="stat-card">
-              <span>Total Applications</span>
-              <h2>24</h2>
-              <small>All applications</small>
-            </div>
-
-            <div className="stat-card">
-              <span>Interviews</span>
-              <h2>08</h2>
-              <small>Interview stages</small>
-            </div>
-
-            <div className="stat-card">
-              <span>Offers</span>
-              <h2>03</h2>
-              <small>Congratulations!</small>
-            </div>
-
-            <div className="stat-card">
-              <span>In Progress</span>
-              <h2>13</h2>
-              <small>Active applications</small>
-            </div>
-          </div>
-
+          <Summary jobs={[]} />
           <div className="preview-activity">
             <h4>Recent Applications</h4>
-
-            <div className="activity-row">
-              <span>Google</span>
-              <span className="status interview">Interview</span>
-            </div>
-
-            <div className="activity-row">
-              <span>Microsoft</span>
-              <span className="status applied">Applied</span>
-            </div>
-
-            <div className="activity-row">
-              <span>Amazon</span>
-              <span className="status offer">Offer</span>
-            </div>
+            <p className="preview-subtitle">Your saved applications will appear on your private dashboard.</p>
           </div>
         </div>
       </section>
@@ -150,10 +110,9 @@ function LandingPage() {
 
           <div className="feature-card">
             <div className="feature-icon">🔔</div>
-            <h3>Never Miss Updates</h3>
+            <h3>Keep Interview Notes</h3>
             <p>
-              Keep track of upcoming interviews,
-              assessments and deadlines.
+              Save interview details, feedback and next steps with each application.
             </p>
           </div>
 

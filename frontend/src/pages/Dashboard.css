@@ -1,0 +1,51 @@
+button:disabled { opacity: .55; cursor: wait; }
+[role="alert"] { margin: 14px 0; color: #fda4af; }
+.tracker { color-scheme: dark; min-height: 100vh; background: radial-gradient(ellipse at top left, #191635, transparent 52%), #0b1020; }
+.tracker main { width: min(1120px, 88%); margin: auto; padding: 48px 0 80px; }
+.tracker .tools, .tracker article { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.tracker .heading { justify-content: space-between; margin-bottom: 24px; overflow-wrap: anywhere; }
+.tracker .heading p { color: #c4b5fd; margin-bottom: 6px; }
+.tracker .stats-grid { grid-template-columns: repeat(4, 1fr); }
+.tracker .stat-card { background: #151f32; }
+.tracker .stat-card span { font-size: 14px; color: #bdc7da; }
+.tracker .stat-card h2 { margin-bottom: 0; }
+.tracker .stat-card:nth-child(2) h2 { color: #93c5fd; }
+.tracker .stat-card:nth-child(3) h2 { color: #6ee7b7; }
+.tracker .stat-card:nth-child(4) h2, .tracker .danger, .rejected { color: #fda4af; }
+.rejected { background: #492439; }
+.tracker .filters { margin: 32px 0 18px; }
+.tracker input, .tracker select, .tracker textarea {
+  font: inherit; font-size: 15px; padding: 12px; min-width: 0;
+  background: #10192b; color: white; border: 1px solid #344155;
+  border-radius: 9px; outline-color: #a78bfa;
+}
+.tracker input[type="search"] { flex: 1 1 300px; }
+.tracker article, .tracker .empty {
+  background: #131d30; border: 1px solid #29364b; border-radius: 14px;
+  padding: 22px; margin-bottom: 12px; gap: 24px;
+}
+.tracker .empty { text-align: center; padding: 56px 16px; color: #bdc7da; }
+.tracker .details { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tracker .details h2 { font-size: 19px; }
+.tracker .details p { color: #d3daea; margin: 7px 0; white-space: pre-wrap; line-height: 1.5; }
+.tracker small { color: #a3afc5; }
+.tracker summary { cursor: pointer; color: #c4b5fd; margin-top: 12px; font-size: 14px; }
+.tracker dialog {
+  width: min(600px, 94vw); margin: auto; padding: 26px; border: 1px solid #344155;
+  border-radius: 18px; color: white; background: #151f32;
+}
+.tracker dialog::backdrop { background: #040818c9; backdrop-filter: blur(5px); }
+.tracker form { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tracker label { display: grid; gap: 8px; font-size: 14px; color: #d3daea; }
+.tracker form h2, .tracker .wide { grid-column: 1 / -1; }
+.tracker form .tools { justify-content: flex-end; }
+.tracker textarea { resize: vertical; }
+@media (max-width: 760px) {
+  .tracker .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .tracker .details { flex-basis: 100%; }
+  .tracker article { gap: 12px; justify-content: space-between; padding: 16px; }
+  .tracker article button { padding: 9px; }
+  .tracker .filters select { flex: 1; }
+  .tracker form { grid-template-columns: minmax(0, 1fr); }
+  .tracker main { padding-top: 28px; }
+}
