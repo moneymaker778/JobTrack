@@ -23,7 +23,7 @@ function SignupPage({ onAuth }) {
 
           <label htmlFor="name">Full Name</label>
           <input
-            id="name" name="name" required autoComplete="name"
+            id="name" name="name" maxLength={100} required autoComplete="name"
             type="text"
             placeholder="Enter your full name"
           />
@@ -39,7 +39,7 @@ function SignupPage({ onAuth }) {
           <input
             id="password" name="password" required autoComplete="new-password"
             type="password"
-            placeholder="At least 8 characters"
+            minLength={10} placeholder="10+ characters with letters and numbers"
           />
 
           <label htmlFor="confirm">Confirm Password</label>

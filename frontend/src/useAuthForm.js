@@ -7,6 +7,7 @@ export function useAuthForm(action, onAuth) {
 
   async function submit(event) {
     event.preventDefault();
+    if (busy) return;
     const { confirm, remember, ...data } = Object.fromEntries(new FormData(event.currentTarget));
     if (action === "register" && data.password !== confirm) {
       return setError("Passwords do not match.");

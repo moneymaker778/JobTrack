@@ -79,7 +79,7 @@ function LandingPage({ user }) {
             Here's your job search progress
           </p>
 
-          <Summary jobs={[]} />
+          <Summary jobs={[]} preview />
           <div className="preview-activity">
             <h4>Recent Applications</h4>
             <p className="preview-subtitle">Your saved applications will appear on your private dashboard.</p>

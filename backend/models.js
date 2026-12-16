@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 const { Schema, model } = mongoose;
-export const statuses = ["Applied", "Interviewing", "Offered", "Rejected"];
+export const statuses = ["Saved", "Applied", "Assessment", "Interview", "Offer Received", "Rejected", "Interviewing", "Offered"];
 
 export const User = model("User", new Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
@@ -25,6 +25,10 @@ const jobSchema = new Schema({
   salary: { type: String, maxlength: 80, default: "" },
   location: { type: String, maxlength: 120, default: "" },
   status: { type: String, enum: statuses, default: "Applied", required: true },
+  employmentType: { type: String, trim: true, maxlength: 60, default: "" },
+  description: { type: String, trim: true, maxlength: 6000, default: "" },
+  postingUrl: { type: String, trim: true, maxlength: 2048, default: "" },
+  interviewDate: { type: String, default: "", validate: value => !value || validDate(value) },
   notes: { type: String, maxlength: 3000, default: "" }
 }, { timestamps: true });
 jobSchema.index({ owner: 1, applicationDate: -1, createdAt: -1 });

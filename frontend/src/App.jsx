@@ -41,9 +41,9 @@ function App() {
         <Route path="/login" element={user ? home : <LoginPage onAuth={setUser} />} />
 
         <Route path="/signup" element={user ? home : <SignupPage onAuth={setUser} />} />
-        <Route path="/dashboard" element={user
+        {["/dashboard", "/applications", "/profile"].map(path => <Route key={path} path={path} element={user
           ? <Dashboard user={user} signOut={setUser} />
-          : <Navigate to="/login" replace />} />
+          : <Navigate to="/login" replace />} />) }
         <Route path="*" element={<Navigate to="/" replace />} />
 
       </Routes>

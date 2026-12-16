@@ -6,7 +6,8 @@ import { Job, statuses, validDate } from "./models.js";
 export const jobs = Router();
 jobs.use(authenticate);
 
-const limits = { company: 120, role: 120, applicationDate: 10, salary: 80, location: 120, notes: 3000, status: 20 };
+const limits = { company: 120, role: 120, applicationDate: 10, salary: 80, location: 120, notes: 3000, status: 20,
+  employmentType: 60, description: 6000, postingUrl: 2048, interviewDate: 10 };
 
 function validate(req, res, next) {
   const fields = Object.entries(req.body ?? {});
@@ -23,6 +24,16 @@ function validate(req, res, next) {
   }
   if ("applicationDate" in data && !validDate(data.applicationDate)) return reject("Enter a valid application date.");
   if ("status" in data && !statuses.includes(data.status)) return reject("Choose a valid status.");
+  if (data.interviewDate && !validDate(data.interviewDate)) return reject("Enter a valid interview date.");
+  if (data.postingUrl) {
+    try {
+      const url = new URL(data.postingUrl);
+      if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) throw new Error();
+      data.postingUrl = url.href;
+    } catch {
+      return reject("Enter an HTTP or HTTPS posting URL without credentials.");
+    }
+  }
   req.changes = data;
   next();
 }
@@ -44,12 +55,14 @@ jobs.get("/:id", async (req, res) => {
   const job = await Job.findOne(req.scope);
   return job ? res.json(job) : missing(res);
 });
-jobs.patch("/:id", validate, async (req, res) => {
+async function update(req, res) {
   const job = await Job.findOneAndUpdate(req.scope, { $set: req.changes }, {
     returnDocument: "after", runValidators: true
   });
   return job ? res.json(job) : missing(res);
-});
+}
+jobs.patch("/:id", validate, update);
+jobs.put("/:id", validate, update);
 jobs.delete("/:id", async (req, res) => {
   const job = await Job.findOneAndDelete(req.scope);
   return job ? res.sendStatus(204) : missing(res);

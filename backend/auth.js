@@ -8,7 +8,7 @@ const cookie = {
   path: "/api", httpOnly: true, sameSite: "strict",
   secure: process.env.NODE_ENV === "production"
 };
-const profile = user => ({ id: user.id, name: user.name, email: user.email });
+const profile = user => ({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt });
 const unauthorized = res => res.status(401).json({ message: "Please sign in again." });
 
 export async function authenticate(req, res, next) {
@@ -22,6 +22,7 @@ export async function authenticate(req, res, next) {
   } catch {
     return unauthorized(res);
   }
+  if (!/^[a-f0-9]{24}$/.test(claims.sub) || !Number.isInteger(claims.version)) return unauthorized(res);
   req.user = await User.findOne({ _id: claims.sub, sessionVersion: claims.version });
   if (!req.user) return unauthorized(res);
   next();
@@ -53,15 +54,20 @@ auth.post("/register", credentials, async (req, res) => {
   if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
     return res.status(400).json({ message: "Enter your name (up to 100 characters)." });
   }
+  if (password.trim().length < 10 || !/\p{L}/u.test(password) || !/\d/.test(password)) {
+    return res.status(400).json({ message: "Use at least 10 characters with letters and numbers." });
+  }
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await User.create({ name, email, passwordHash });
   startSession(res.status(201), user, false);
 });
 
+const fallbackHash = bcrypt.hashSync("unused login comparison", 12);
 auth.post("/login", credentials, async (req, res) => {
   const { email, password, remember } = req.body;
   const user = await User.findOne({ email }).select("+passwordHash");
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+  const matches = await bcrypt.compare(password, user?.passwordHash ?? fallbackHash);
+  if (!user || !matches) {
     return res.status(401).json({ message: "Incorrect email or password." });
   }
   startSession(res, user, remember === true);

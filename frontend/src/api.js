@@ -1,8 +1,8 @@
 export async function api(path, method = "GET", data) {
   let response;
   try {
-    response = await fetch("/api" + path, {
-      method,
+    response = await fetch((import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "") + path, {
+      method, credentials: "include",
       headers: { "Content-Type": "application/json", "X-JobTrack": "1" },
       body: data && JSON.stringify(data),
       signal: AbortSignal.timeout(20000)
