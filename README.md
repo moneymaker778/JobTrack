@@ -1,6 +1,29 @@
-# JobTrack
+# JobTrack — Job Application Tracker
 
-Track job applications from a saved posting through assessment, interviews and a final decision. Each user has a private workspace with search, status filters, sorting, editing, confirmed deletion and a read-only profile.
+**[Live Demo ↗](https://jobtrack-z9u8.onrender.com)** · [Screenshots](#screenshots) · [Local setup](#local-installation) · [Tests](#testing)
+
+JobTrack is a full-stack MERN application for managing a job search. Each user has a private workspace to save postings, track applications from assessment to offer, and see which interviews are coming up.
+
+> **First visit taking a while?** [Render’s free tier](https://render.com/docs/free) puts the service to sleep after 15 minutes of inactivity. The first request can take about a minute while the service starts again.
+
+## Features
+
+- **Application tracking** — Create, review, edit and delete records across six stages, from Saved to Offer Received or Rejected.
+- **Search and filtering** — Find a company or role, filter by stage and sort by application date, company or role.
+- **Interview planning** — Keep upcoming dates, job descriptions, posting links, salary expectations and personal notes together.
+- **Dashboard** — Review recent applications, status distribution, six months of activity and the percentage of submitted applications that received offers.
+- **Private accounts** — Register, sign in, restore a session after refresh and sign out across devices.
+
+## Technology stack
+
+| Layer | Tools |
+| --- | --- |
+| Frontend | React 19, React Router, Vite, responsive CSS |
+| API | Node.js, Express 5, Mongoose |
+| Database | MongoDB Atlas |
+| Security | bcryptjs, JSON Web Tokens, Helmet, CORS, express-rate-limit |
+| Testing | Node.js test runner, mongodb-memory-server-core, Playwright |
+| Hosting | Render |
 
 ## Screenshots
 
@@ -10,7 +33,13 @@ These screenshots come from a Chrome test with temporary data.
 
 [Mobile applications list](docs/mobile.png)
 
-## Architecture
+## System architecture
+
+On Render, Express serves the React build and REST API from the same origin. During development, Vite forwards requests under `/api` to Express.
+
+~~~text
+React client  →  Express API  →  Mongoose  →  MongoDB Atlas
+~~~
 
 React 19 and React Router load the current profile from Express 5. The browser sends an HttpOnly session cookie with API calls. Express checks identity and scopes every job query to its owner. Mongoose connects to MongoDB Atlas and initializes the unique email and owner/date indexes before accepting traffic. The dashboard computes metrics from the signed-in user's complete list, independently of search and pagination.
 
@@ -27,9 +56,11 @@ React 19 and React Router load the current profile from Express 5. The browser s
 
 ## Local installation
 
-Use Node 22.18 or a compatible newer LTS, npm and PowerShell. Run these commands from the repository root.
+Install Git, Node.js 22.18 or a compatible newer LTS, and npm. In PowerShell, clone the project or skip the first two commands if you already have the repository open at its root.
 
 ~~~powershell
+git clone https://github.com/moneymaker778/JobTrack.git
+cd JobTrack
 npm run setup
 npm run build
 ~~~
@@ -89,11 +120,15 @@ Stages are Saved, Applied, Assessment, Interview, Offer Received and Rejected. T
 - Upcoming interviews count active submissions dated today or later. The first three are shown in date order.
 - The dashboard shows five records per page and Applications shows ten. Search includes company, role, notes and location. Filtering and pagination run in the browser.
 
-## Authentication and API
+## Authentication and security
 
 New passwords require letters and numbers, at least ten characters and at most 72 UTF-8 bytes. bcrypt uses cost 12. Existing users retain their login compatibility. HS256 tokens expire after eight hours or seven days with Remember me. The server verifies issuer, algorithm, expiry, subject and account session version. Logout clears the cookie and invalidates all sessions for that account.
 
 Use JSON and the **X-JobTrack** header with value **1** for writes. The custom header, restricted CORS and SameSite=Strict cookie protect browser writes. Production adds Secure. The cookie is HttpOnly and scoped to /api. Login and registration share a per-IP limit of 20 failed attempts per 15 minutes per process. JSON bodies are limited to 32 KB.
+
+Helmet sets security headers. The API accepts only approved job fields and derives ownership from the authenticated session. Reads, updates and deletes for individual applications match both the record ID and the owner ID.
+
+## REST API
 
 | Method | Path | Result |
 | --- | --- | --- |
